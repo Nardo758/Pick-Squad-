@@ -340,6 +340,35 @@
     .chart-thumb:hover { opacity: 0.8; }
     .no-research { color: var(--color-text-tertiary); font-size: 11px; padding: 8px 0; }
 
+    /* Accounts table */
+    .account-status-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      display: inline-block;
+      font-weight: 500;
+    }
+    .account-status-active { background: var(--color-background-success); color: var(--color-text-success); }
+    .account-status-paused { background: var(--color-background-secondary); color: var(--color-text-tertiary); }
+    .account-toggle-btn {
+      font-size: 11px;
+      padding: 3px 8px;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: 4px;
+      background: var(--color-background-primary);
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      font-family: var(--font-sans);
+    }
+    .account-toggle-btn:hover { background: var(--color-background-secondary); }
+    .account-toggle-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .col-account-handle { width: 160px; }
+    .col-account-status { width: 90px; }
+    .col-account-picks { width: 80px; text-align: center; }
+    .col-account-last { width: 100px; }
+    .col-account-added { width: 100px; }
+    .col-account-actions { width: 100px; }
+
     /* Pagination */
     .pagination {
       padding: 10px 16px;
@@ -447,11 +476,33 @@
         </div>
       </div>
 
-      <!-- Accounts View (placeholder) -->
-      <div id="accountsView" style="display:none; padding: 2rem;">
-        <div class="empty">
-          <h3>Tracked Accounts</h3>
-          <p>Account management coming soon.</p>
+      <!-- Accounts View -->
+      <div id="accountsView" style="display:none;">
+        <div class="filters">
+          <div class="search-wrap" style="flex:1;">
+            <i class="ti ti-search"></i>
+            <input type="text" class="search-input" id="accountSearch" placeholder="Search accounts...">
+          </div>
+          <select class="filter-select" id="accountStatusFilter">
+            <option value="all">All</option>
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+          </select>
+          <button class="btn" id="refreshAccountsBtn">
+            <i class="ti ti-refresh" style="font-size: 12px;"></i> Refresh
+          </button>
+        </div>
+        <div class="filters" style="border-bottom:none; padding-top:0;">
+          <div class="search-wrap" style="flex:1;">
+            <i class="ti ti-at"></i>
+            <input type="text" class="search-input" id="newAccountInput" placeholder="@handle to track...">
+          </div>
+          <button class="btn btn-primary" id="addAccountBtn">
+            <i class="ti ti-plus" style="font-size: 12px;"></i> Add Account
+          </button>
+        </div>
+        <div id="accountsTableContainer">
+          <div class="loading">Loading accounts...</div>
         </div>
       </div>
 
@@ -486,6 +537,9 @@
         ['picks', 'accounts', 'pipeline', 'prompts', 'members', 'settings'].forEach(v => {
           document.getElementById(v + 'View').style.display = v === name ? 'block' : 'none';
         });
+        if (name === 'accounts' && allAccounts.length === 0) {
+          loadAccounts();
+        }
       });
     });
 
@@ -775,6 +829,126 @@
       a.click();
       URL.revokeObjectURL(url);
     });
+
+    // ── Accounts ─────────────────────────────────────────────────────
+    let allAccounts = [];
+
+    async function loadAccounts() {
+      const container = document.getElementById('accountsTableContainer');
+      try {
+        const res = await fetch('/api/accounts');
+        if (!res.ok) throw new Error('Failed to load accounts');
+        const data = await res.json();
+        allAccounts = data.accounts || [];
+        document.getElementById('accountCount').textContent = allAccounts.length;
+        renderAccounts();
+      } catch (e) {
+        container.innerHTML = '<div class="empty"><h3>Error loading accounts</h3><p>' + e.message + '</p></div>';
+      }
+    }
+
+    function getFilteredAccounts() {
+      const search = document.getElementById('accountSearch').value.toLowerCase();
+      const status = document.getElementById('accountStatusFilter').value;
+      let filtered = allAccounts;
+      if (search) {
+        filtered = filtered.filter(a => (a.handle || '').toLowerCase().includes(search));
+      }
+      if (status !== 'all') {
+        filtered = filtered.filter(a => status === 'active' ? !a.paused : a.paused);
+      }
+      return filtered;
+    }
+
+    function renderAccounts() {
+      const filtered = getFilteredAccounts();
+      const container = document.getElementById('accountsTableContainer');
+      if (!allAccounts.length) {
+        container.innerHTML = '<div class="empty"><h3>No accounts tracked</h3><p>Add an account to start scanning picks.</p></div>';
+        return;
+      }
+      if (!filtered.length) {
+        container.innerHTML = '<div class="empty"><h3>No matches</h3><p>Try adjusting your filters.</p></div>';
+        return;
+      }
+      const rows = filtered.map(a => {
+        const statusClass = a.paused ? 'account-status-paused' : 'account-status-active';
+        const statusText = a.paused ? 'Paused' : 'Active';
+        const toggleText = a.paused ? 'Resume' : 'Pause';
+        const lastPick = formatTimeAgo(a.last_pick_at);
+        const added = formatTimeAgo(a.created_at);
+        return '<tr>' +
+          '<td class="col-account-handle">@' + escapeHtml(a.handle) + '</td>' +
+          '<td class="col-account-status"><span class="account-status-badge ' + statusClass + '">' + statusText + '</span></td>' +
+          '<td class="col-account-picks" style="text-align:center;">' + (a.pick_count || 0) + '</td>' +
+          '<td class="col-account-last">' + lastPick + '</td>' +
+          '<td class="col-account-added">' + added + '</td>' +
+          '<td class="col-account-actions">' +
+            '<button class="account-toggle-btn" onclick="toggleAccount(\'' + escapeHtml(a.handle) + '\', ' + !a.paused + ')" title="' + toggleText + '">' + toggleText + '</button>' +
+          '</td>' +
+        '</tr>';
+      }).join('');
+      container.innerHTML = '<table class="data-table">' +
+        '<thead><tr>' +
+          '<th class="col-account-handle">Handle</th>' +
+          '<th class="col-account-status">Status</th>' +
+          '<th class="col-account-picks" style="text-align:center;">Picks</th>' +
+          '<th class="col-account-last">Last Pick</th>' +
+          '<th class="col-account-added">Added</th>' +
+          '<th class="col-account-actions">Actions</th>' +
+        '</tr></thead>' +
+        '<tbody>' + rows + '</tbody>' +
+      '</table>';
+    }
+
+    async function toggleAccount(handle, paused) {
+      try {
+        const res = await fetch('/api/accounts/' + handle, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ paused: paused })
+        });
+        if (!res.ok) throw new Error('Failed');
+        const a = allAccounts.find(ac => ac.handle === handle);
+        if (a) a.paused = paused;
+        renderAccounts();
+      } catch (e) {
+        alert('Failed to update account: ' + e.message);
+      }
+    }
+
+    async function addAccount() {
+      const input = document.getElementById('newAccountInput');
+      const handle = input.value.trim().replace(/^@/, '');
+      if (!handle) return;
+      const btn = document.getElementById('addAccountBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/accounts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ handle: handle })
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.detail || 'Failed to add account');
+        }
+        input.value = '';
+        await loadAccounts();
+      } catch (e) {
+        alert(e.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('addAccountBtn').addEventListener('click', addAccount);
+    document.getElementById('newAccountInput').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addAccount();
+    });
+    document.getElementById('refreshAccountsBtn').addEventListener('click', loadAccounts);
+    document.getElementById('accountSearch').addEventListener('input', renderAccounts);
+    document.getElementById('accountStatusFilter').addEventListener('change', renderAccounts);
 
     // ── Filter Listeners ────────────────────────────────────────────
     document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; renderTable(); });

@@ -272,3 +272,49 @@ async def api_market_data(ticker: str):
     }
     _cleanup_cache()
     return result_data
+
+
+# ── Accounts API ─────────────────────────────────────────────────────
+
+@app.get("/api/accounts")
+async def api_accounts():
+    """Return all tracked accounts with stats."""
+    workspaces = await db.list_workspaces()
+    if not workspaces:
+        return {"accounts": []}
+    ws = workspaces[0]
+    accounts = await db.list_tracked_accounts_with_stats(ws["id"], include_paused=True)
+    return {"accounts": accounts, "workspace": ws["name"]}
+
+
+@app.post("/api/accounts")
+async def api_add_account(request: Request):
+    """Add a new tracked account."""
+    body = await request.json()
+    handle = body.get("handle", "").strip().lstrip("@").lower()
+    if not handle:
+        raise HTTPException(status_code=400, detail="handle is required")
+    workspaces = await db.list_workspaces()
+    if not workspaces:
+        raise HTTPException(status_code=404, detail="no workspace found")
+    added = await db.add_tracked_account(workspaces[0]["id"], handle)
+    if not added:
+        raise HTTPException(status_code=409, detail=f"@{handle} is already tracked")
+    return {"ok": True, "account": added}
+
+
+@app.put("/api/accounts/{handle}")
+async def api_toggle_account(handle: str, request: Request):
+    """Pause or resume a tracked account."""
+    body = await request.json()
+    paused = body.get("paused")
+    if paused is None:
+        raise HTTPException(status_code=400, detail="paused (bool) is required")
+    workspaces = await db.list_workspaces()
+    if not workspaces:
+        raise HTTPException(status_code=404, detail="no workspace found")
+    ok = await db.set_account_paused(workspaces[0]["id"], handle, paused)
+    if not ok:
+        raise HTTPException(status_code=404, detail=f"@{handle} not found")
+    return {"ok": True, "paused": paused}
+

@@ -65,6 +65,32 @@ async def list_workspaces() -> list[dict]:
 
 # ---------- Tracked accounts ----------
 
+async def list_tracked_accounts_with_stats(
+    workspace_id: int, include_paused: bool = True
+) -> list[dict]:
+    """Return tracked accounts with pick count and last tweet time."""
+    pool = await get_pool()
+    async with pool.acquire() as conn:
+        rows = await conn.fetch(
+            """SELECT
+                   a.id,
+                   a.handle,
+                   a.paused,
+                   a.last_tweet_id,
+                   a.created_at,
+                   COUNT(p.id) AS pick_count,
+                   MAX(p.created_at) AS last_pick_at
+               FROM tracked_accounts a
+               LEFT JOIN picks p ON p.account_id = a.id
+               WHERE a.workspace_id = $1
+                 AND (a.paused = FALSE OR $2)
+               GROUP BY a.id
+               ORDER BY a.handle""",
+            workspace_id, include_paused,
+        )
+        return [dict(r) for r in rows]
+
+
 async def add_tracked_account(workspace_id: int, handle: str) -> Optional[dict]:
     handle = handle.lstrip("@").lower()
     pool = await get_pool()
