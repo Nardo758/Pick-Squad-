@@ -1,0 +1,145 @@
+<div style="padding: 0.5rem 0;">
+  <h2 class="sr-only">PickFeed admin site wireframe — picks history view</h2>
+
+  <div style="background: var(--color-background-secondary); border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0; padding: 8px 12px; display: flex; align-items: center; gap: 10px; border: 0.5px solid var(--color-border-tertiary); border-bottom: none;">
+    <div style="display: flex; gap: 5px;">
+      <div style="width: 9px; height: 9px; border-radius: 50%; background: var(--color-text-tertiary); opacity: 0.35;"></div>
+      <div style="width: 9px; height: 9px; border-radius: 50%; background: var(--color-text-tertiary); opacity: 0.35;"></div>
+      <div style="width: 9px; height: 9px; border-radius: 50%; background: var(--color-text-tertiary); opacity: 0.35;"></div>
+    </div>
+    <div style="flex: 1; background: var(--color-background-primary); border-radius: 4px; padding: 3px 10px; font-size: 11px; color: var(--color-text-tertiary); font-family: var(--font-mono);">pickfeed.app/admin/picks</div>
+  </div>
+
+  <div style="background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);">
+
+    <div style="padding: 10px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 12px;">
+      <span style="font-size: 14px; font-weight: 500;">PickFeed</span>
+      <span style="font-size: 11px; color: var(--color-text-tertiary);">/</span>
+      <button style="font-size: 12px; padding: 3px 10px;">The Pick Squad <i class="ti ti-chevron-down" aria-hidden="true" style="font-size: 11px; vertical-align: -1px;"></i></button>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 14px;">
+        <span style="font-size: 11px; color: var(--color-text-success); display: flex; align-items: center; gap: 5px;">
+          <span style="width: 7px; height: 7px; background: var(--color-text-success); border-radius: 50%; display: inline-block;"></span>
+          Bot live
+        </span>
+        <i class="ti ti-settings" aria-hidden="true" style="font-size: 15px; color: var(--color-text-secondary);"></i>
+        <div style="width: 26px; height: 26px; border-radius: 50%; background: var(--color-background-info); color: var(--color-text-info); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500;">A</div>
+      </div>
+    </div>
+
+    <div style="padding: 0 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; gap: 2px; font-size: 12px;">
+      <div style="padding: 9px 12px; border-bottom: 2px solid var(--color-text-primary); margin-bottom: -1px; font-weight: 500;">Picks</div>
+      <div style="padding: 9px 12px; color: var(--color-text-secondary);">Accounts <span style="color: var(--color-text-tertiary); font-size: 11px;">18</span></div>
+      <div style="padding: 9px 12px; color: var(--color-text-secondary);">Pipeline</div>
+      <div style="padding: 9px 12px; color: var(--color-text-secondary);">Prompt tuning</div>
+      <div style="padding: 9px 12px; color: var(--color-text-secondary);">Members</div>
+      <div style="padding: 9px 12px; color: var(--color-text-secondary);">Settings</div>
+    </div>
+
+    <div style="padding: 12px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; gap: 8px; align-items: center;">
+      <div style="position: relative; flex: 1;">
+        <i class="ti ti-search" aria-hidden="true" style="position: absolute; left: 9px; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--color-text-tertiary);"></i>
+        <input type="text" placeholder="Search ticker, account, or rationale..." style="width: 100%; padding-left: 28px; font-size: 12px; height: 30px;">
+      </div>
+      <select style="font-size: 12px; height: 30px;">
+        <option>Last 7 days</option>
+      </select>
+      <select style="font-size: 12px; height: 30px;">
+        <option>All status</option>
+      </select>
+      <button style="font-size: 12px; padding: 6px 12px;"><i class="ti ti-download" aria-hidden="true" style="font-size: 12px; vertical-align: -1px;"></i> Export</button>
+    </div>
+
+    <div style="padding: 11px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; gap: 22px; font-size: 11px; color: var(--color-text-secondary);">
+      <span><span style="color: var(--color-text-primary); font-weight: 500; font-size: 13px;">42</span> picks this week</span>
+      <span><span style="color: var(--color-text-primary); font-weight: 500; font-size: 13px;">28</span> sent</span>
+      <span><span style="color: var(--color-text-primary); font-weight: 500; font-size: 13px;">14</span> skipped</span>
+      <span><span style="color: var(--color-text-primary); font-weight: 500; font-size: 13px;">312</span> tweets scanned</span>
+    </div>
+
+    <table style="width: 100%; font-size: 12px; border-collapse: collapse;">
+      <thead>
+        <tr style="background: var(--color-background-secondary); color: var(--color-text-tertiary); font-size: 11px;">
+          <th style="text-align: left; padding: 8px 16px; font-weight: 400;">Time</th>
+          <th style="text-align: left; padding: 8px 6px; font-weight: 400;">Ticker</th>
+          <th style="text-align: left; padding: 8px 6px; font-weight: 400;">Account</th>
+          <th style="text-align: left; padding: 8px 6px; font-weight: 400;">Rationale</th>
+          <th style="text-align: left; padding: 8px 16px; font-weight: 400;">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary);">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">12m</td>
+          <td style="padding: 9px 6px;"><span style="font-weight: 500;">$TSLA</span> <span style="color: var(--color-text-success);">↑</span></td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@gemfinder</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">Q4 ramp + Optimus ahead of consensus</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-success); color: var(--color-text-success); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Sent</span></td>
+        </tr>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary);">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">47m</td>
+          <td style="padding: 9px 6px;"><span style="font-weight: 500;">$NVDA</span> <span style="color: var(--color-text-success);">↑</span></td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@semianalyst</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">Hyperscaler capex still climbing into next q</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-success); color: var(--color-text-success); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Sent</span></td>
+        </tr>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary); opacity: 0.55;">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">2h</td>
+          <td style="padding: 9px 6px;"><span style="font-weight: 500;">$TSLA</span> <span style="color: var(--color-text-success);">↑</span></td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@gemfinder</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">Adding more on weakness</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Skipped · dup 24h</span></td>
+        </tr>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary);">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">3h</td>
+          <td style="padding: 9px 6px;"><span style="font-weight: 500;">$BYND</span> <span style="color: var(--color-text-danger);">↓</span></td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@bearcaveco</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">Channel checks on alt-protein cratering</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-success); color: var(--color-text-success); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Sent</span></td>
+        </tr>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary); opacity: 0.55;">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">5h</td>
+          <td style="padding: 9px 6px;"><span style="font-weight: 500;">$AAPL</span> <span style="color: var(--color-text-success);">↑</span></td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@randomtrader</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">Starter position, watching</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Skipped · low conv</span></td>
+        </tr>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary);">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">8h</td>
+          <td style="padding: 9px 6px;"><span style="font-weight: 500;">$PLTR</span> <span style="color: var(--color-text-success);">↑</span></td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@valueinvestor</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">Initiating long, govt contract pipeline strong</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-success); color: var(--color-text-success); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Sent</span></td>
+        </tr>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary);">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">12h</td>
+          <td style="padding: 9px 6px;"><span style="font-weight: 500;">$PLTR</span> <span style="color: var(--color-text-success);">↑</span></td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@cathiewood_fan</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">Added to position, expects re-rating</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-info); color: var(--color-text-info); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Consensus</span></td>
+        </tr>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary);">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">1d</td>
+          <td style="padding: 9px 6px;"><span style="font-weight: 500;">$NBIS</span> <span style="color: var(--color-text-success);">↑</span></td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@semianalyst</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">GPU rental tailwinds for next 12 months</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-success); color: var(--color-text-success); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Sent</span></td>
+        </tr>
+        <tr style="border-top: 0.5px solid var(--color-border-tertiary); opacity: 0.55;">
+          <td style="padding: 9px 16px; color: var(--color-text-secondary);">1d</td>
+          <td style="padding: 9px 6px; color: var(--color-text-tertiary);">—</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">@gemfinder</td>
+          <td style="padding: 9px 6px; color: var(--color-text-secondary);">Markets felt heavy today, watching the open</td>
+          <td style="padding: 9px 16px;"><span style="background: var(--color-background-secondary); color: var(--color-text-secondary); font-size: 11px; padding: 1px 7px; border-radius: 4px;">Not a pick</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--color-text-secondary); border-top: 0.5px solid var(--color-border-tertiary);">
+      <span>Showing 1–9 of 42</span>
+      <div style="display: flex; gap: 6px;">
+        <button style="font-size: 11px; padding: 3px 10px;">Previous</button>
+        <button style="font-size: 11px; padding: 3px 10px;">Next</button>
+      </div>
+    </div>
+
+  </div>
+</div>

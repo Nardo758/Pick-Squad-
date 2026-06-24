@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Chart Test</title></head>
+<body style="padding:40px;font-family:sans-serif;">
+<h3>Chart Test - NVDA</h3>
+<div id="chart" style="border:1px solid #ccc;width:500px;height:200px;"></div>
+
+<script>
+function formatPrice(n) { return '$' + n.toFixed(2); }
+function formatPct(n) { return (n > 0 ? '+' : '') + n.toFixed(2) + '%'; }
+
+const research = {
+  scenario_bear: 88, fair_value_low: 115, scenario_base: 155, scenario_bull: 210,
+  current_price: 141.97, margin_of_safety: 0.12
+};
+const ticker = 'NVDA';
+
+const bear = research.scenario_bear || 0;
+const fair = research.fair_value_low || 0;
+const base = research.scenario_base || 0;
+const bull = research.scenario_bull || 0;
+const current = research.current_price || fair || 0;
+const max = Math.max(bull, current) * 1.1;
+const w = 400, h = 130, barY = 50, barH = 16;
+const scale = (v) => (v / max) * 360 + 20;
+const xBear = scale(bear), xFair = scale(fair), xBase = scale(base), xBull = scale(bull), xCurrent = scale(current);
+const bearW = xFair - xBear, baseW = xBase - xFair, bullW = xBull - xBase;
+const currentLabel = `Current ${formatPrice(current)}`;
+const fairLabel = research.margin_of_safety !== null ? `${formatPct(research.margin_of_safety)} MoS` : '';
+
+const svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:100%;" role="img">' +
+  '<title>Value vs Price chart for ' + ticker + '</title>' +
+  '<text x="' + xBear + '" y="22" text-anchor="middle" fill="#8b94a3" font-size="11px">Bear</text>' +
+  '<text x="' + xBear + '" y="36" text-anchor="middle" fill="#1a1d23" font-size="11px" font-weight="500">' + formatPrice(bear) + '</text>' +
+  '<text x="' + xFair + '" y="22" text-anchor="middle" fill="#8b94a3" font-size="11px">Fair</text>' +
+  '<text x="' + xFair + '" y="36" text-anchor="middle" fill="#1a1d23" font-size="11px" font-weight="500">' + formatPrice(fair) + '</text>' +
+  '<text x="' + xBase + '" y="22" text-anchor="middle" fill="#8b94a3" font-size="11px">Base</text>' +
+  '<text x="' + xBase + '" y="36" text-anchor="middle" fill="#1a1d23" font-size="11px" font-weight="500">' + formatPrice(base) + '</text>' +
+  '<text x="' + xBull + '" y="22" text-anchor="middle" fill="#8b94a3" font-size="11px">Bull</text>' +
+  '<text x="' + xBull + '" y="36" text-anchor="middle" fill="#1a1d23" font-size="11px" font-weight="500">' + formatPrice(bull) + '</text>' +
+  '<rect x="' + xBear + '" y="' + barY + '" width="' + bearW + '" height="' + barH + '" fill="#fde8e8"/>' +
+  '<rect x="' + xFair + '" y="' + barY + '" width="' + baseW + '" height="' + barH + '" fill="#fff8e7"/>' +
+  '<rect x="' + xBase + '" y="' + barY + '" width="' + bullW + '" height="' + barH + '" fill="#e6f7ed"/>' +
+  '<line x1="' + xBear + '" x2="' + xBear + '" y1="' + barY + '" y2="' + (barY+barH) + '" stroke="#dc2626" stroke-width="1"/>' +
+  '<line x1="' + xFair + '" x2="' + xFair + '" y1="' + barY + '" y2="' + (barY+barH) + '" stroke="#ca8a04" stroke-width="1"/>' +
+  '<line x1="' + xBase + '" x2="' + xBase + '" y1="' + barY + '" y2="' + (barY+barH) + '" stroke="#16a34a" stroke-width="1"/>' +
+  '<line x1="' + xBull + '" x2="' + xBull + '" y1="' + barY + '" y2="' + (barY+barH) + '" stroke="#16a34a" stroke-width="1"/>' +
+  '<polygon points="' + xCurrent + ',' + (barY+barH+7) + ' ' + (xCurrent-5) + ',' + (barY+barH+16) + ' ' + (xCurrent+5) + ',' + (barY+barH+16) + '" fill="#1a1d23"/>' +
+  '<text x="' + xCurrent + '" y="100" text-anchor="middle" fill="#1a1d23" font-size="12px" font-weight="500">' + currentLabel + '</text>' +
+  '<text x="' + xCurrent + '" y="118" text-anchor="middle" fill="#5a6270" font-size="11px">' + fairLabel + '</text>' +
+'</svg>';
+
+document.getElementById('chart').innerHTML = svg;
+</script>
+
+</body>
+</html>

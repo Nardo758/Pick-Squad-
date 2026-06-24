@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PickFeed Admin — Picks History</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f8f9fa;
+      --color-background-info: #e7f3ff;
+      --color-background-success: #e6f7ed;
+      --color-background-danger: #fde8e8;
+      --color-background-warning: #fff8e7;
+      --color-text-primary: #1a1d23;
+      --color-text-secondary: #5a6270;
+      --color-text-tertiary: #8b94a3;
+      --color-text-success: #16a34a;
+      --color-text-danger: #dc2626;
+      --color-text-info: #2563eb;
+      --color-text-warning: #ca8a04;
+      --color-border-primary: #e2e5e9;
+      --color-border-tertiary: #e8eaed;
+      --border-radius-lg: 10px;
+      --border-radius-md: 6px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-background-secondary);
+      color: var(--color-text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 13px;
+    }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+    /* Browser chrome */
+    .browser-chrome {
+      background: var(--color-background-secondary);
+      border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-bottom: none;
+      max-width: 1200px;
+      margin: 1rem auto 0;
+    }
+    .browser-dots { display: flex; gap: 5px; }
+    .browser-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--color-text-tertiary); opacity: 0.35; }
+    .browser-url {
+      flex: 1;
+      background: var(--color-background-primary);
+      border-radius: 4px;
+      padding: 3px 10px;
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+      font-family: var(--font-mono);
+      border: 0.5px solid var(--color-border-tertiary);
+    }
+
+    /* Main container */
+    .main-container {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: 0 0 var(--border-radius-lg) var(--border-radius-lg);
+      max-width: 1200px;
+      margin: 0 auto 2rem;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      padding: 10px 16px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .header-logo { font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+    .header-sep { font-size: 11px; color: var(--color-text-tertiary); }
+    .workspace-btn {
+      font-size: 12px;
+      padding: 3px 10px;
+      background: transparent;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-md);
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .workspace-btn:hover { background: var(--color-background-secondary); }
+    .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .bot-status {
+      font-size: 11px;
+      color: var(--color-text-success);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .bot-status-dot { width: 7px; height: 7px; background: var(--color-text-success); border-radius: 50%; display: inline-block; }
+    .header-icon {
+      font-size: 15px;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+    }
+    .header-icon:hover { color: var(--color-text-primary); }
+    .user-avatar {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--color-background-info);
+      color: var(--color-text-info);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* Tabs */
+    .tabs {
+      padding: 0 16px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      display: flex;
+      gap: 2px;
+      font-size: 12px;
+    }
+    .tab {
+      padding: 9px 12px;
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+      user-select: none;
+    }
+    .tab:hover { color: var(--color-text-primary); }
+    .tab.active {
+      color: var(--color-text-primary);
+      border-bottom-color: var(--color-text-primary);
+      font-weight: 500;
+    }
+    .tab-badge {
+      color: var(--color-text-tertiary);
+      font-size: 11px;
+      margin-left: 4px;
+    }
+
+    /* Filters */
+    .filters {
+      padding: 12px 16px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .search-wrap { position: relative; flex: 1; }
+    .search-wrap i {
+      position: absolute;
+      left: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--color-text-tertiary);
+    }
+    .search-input {
+      width: 100%;
+      padding: 6px 10px 6px 28px;
+      font-size: 12px;
+      height: 30px;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-md);
+      font-family: var(--font-sans);
+      color: var(--color-text-primary);
+      background: var(--color-background-primary);
+    }
+    .search-input:focus { outline: none; border-color: var(--color-text-tertiary); }
+    .search-input::placeholder { color: var(--color-text-tertiary); }
+    .filter-select {
+      font-size: 12px;
+      height: 30px;
+      padding: 0 8px;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-md);
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+    .filter-select:focus { outline: none; }
+    .btn {
+      font-size: 12px;
+      padding: 6px 12px;
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-md);
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover { background: var(--color-background-secondary); }
+    .btn-primary {
+      background: var(--color-text-primary);
+      color: var(--color-background-primary);
+      border-color: var(--color-text-primary);
+    }
+    .btn-primary:hover { background: var(--color-text-secondary); border-color: var(--color-text-secondary); }
+
+    /* Stats */
+    .stats-bar {
+      padding: 11px 16px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      display: flex;
+      gap: 22px;
+      font-size: 11px;
+      color: var(--color-text-secondary);
+    }
+    .stat-value {
+      color: var(--color-text-primary);
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    /* Table */
+    .data-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+    .data-table th {
+      text-align: left;
+      padding: 8px 16px;
+      font-weight: 400;
+      color: var(--color-text-tertiary);
+      font-size: 11px;
+      background: var(--color-background-secondary);
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 9px 16px;
+      border-top: 0.5px solid var(--color-border-tertiary);
+      vertical-align: middle;
+    }
+    .data-table tr:first-child td { border-top: none; }
+    .data-table tr:hover td { background: var(--color-background-secondary); }
+    .data-table .col-time { padding-left: 16px; width: 60px; }
+    .data-table .col-ticker { width: 100px; }
+    .data-table .col-account { width: 140px; }
+    .data-table .col-rationale { min-width: 200px; }
+    .data-table .col-status { padding-right: 16px; width: 120px; }
+
+    .ticker-cell { font-weight: 500; }
+    .ticker-direction { margin-left: 4px; }
+    .dir-up { color: var(--color-text-success); }
+    .dir-down { color: var(--color-text-danger); }
+    .account-cell { color: var(--color-text-secondary); }
+    .rationale-cell { color: var(--color-text-secondary); max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .time-cell { color: var(--color-text-secondary); font-size: 11px; }
+
+    .status-badge {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      display: inline-block;
+      font-weight: 500;
+    }
+    .status-sent { background: var(--color-background-success); color: var(--color-text-success); }
+    .status-skipped { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+    .status-consensus { background: var(--color-background-info); color: var(--color-text-info); }
+    .status-not-a-pick { background: var(--color-background-secondary); color: var(--color-text-tertiary); }
+    .status-pending { background: var(--color-background-warning); color: var(--color-text-warning); }
+
+    .row-expand-btn {
+      cursor: pointer;
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+      padding: 0 4px;
+      border: none;
+      background: transparent;
+    }
+    .row-expand-btn:hover { color: var(--color-text-primary); }
+    .research-row { background: var(--color-background-secondary); }
+    .research-panel {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .research-section {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-md);
+      padding: 12px;
+    }
+    .research-section h4 {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--color-text-primary);
+    }
+    .verdict-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .verdict-avoid { background: var(--color-background-danger); color: var(--color-text-danger); }
+    .verdict-accumulate { background: var(--color-background-success); color: var(--color-text-success); }
+    .verdict-speculative { background: var(--color-background-warning); color: var(--color-text-warning); }
+    .verdict-hold { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .metric-item { display: flex; justify-content: space-between; }
+    .metric-label-small { color: var(--color-text-tertiary); }
+    .metric-value-small { font-weight: 500; }
+    .scenario-table-sm { width: 100%; font-size: 11px; border-collapse: collapse; }
+    .scenario-table-sm th { text-align: left; padding: 4px; color: var(--color-text-tertiary); font-weight: 400; }
+    .scenario-table-sm td { padding: 4px; border-top: 0.5px solid var(--color-border-tertiary); }
+    .chart-grid-sm { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .chart-thumb { width: 100%; border-radius: 4px; border: 0.5px solid var(--color-border-tertiary); cursor: pointer; }
+    .chart-thumb:hover { opacity: 0.8; }
+    .no-research { color: var(--color-text-tertiary); font-size: 11px; padding: 8px 0; }
+
+    /* Pagination */
+    .pagination {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      border-top: 0.5px solid var(--color-border-tertiary);
+    }
+    .pagination-btns { display: flex; gap: 6px; }
+
+    /* Loading & Empty */
+    .loading { text-align: center; padding: 3rem; color: var(--color-text-tertiary); }
+    .empty { text-align: center; padding: 3rem; color: var(--color-text-tertiary); }
+    .empty h3 { color: var(--color-text-primary); margin-bottom: 0.5rem; font-size: 14px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .filters { flex-wrap: wrap; }
+      .search-wrap { width: 100%; flex: none; }
+      .stats-bar { flex-wrap: wrap; gap: 12px; }
+      .data-table .col-rationale { max-width: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <div style="padding: 0.5rem 0;">
+    <h2 class="sr-only">PickFeed admin site — picks history view</h2>
+
+    <!-- Browser Chrome -->
+    <div class="browser-chrome">
+      <div class="browser-dots">
+        <div class="browser-dot"></div>
+        <div class="browser-dot"></div>
+        <div class="browser-dot"></div>
+      </div>
+      <div class="browser-url">pickfeed.app/admin/picks</div>
+    </div>
+
+    <div class="main-container">
+      <!-- Header -->
+      <div class="header">
+        <span class="header-logo">PickFeed</span>
+        <span class="header-sep">/</span>
+        <button class="workspace-btn" id="workspaceBtn">
+          The Pick Squad <i class="ti ti-chevron-down" style="font-size: 11px;"></i>
+        </button>
+        <div class="header-right">
+          <span class="bot-status">
+            <span class="bot-status-dot"></span>
+            Bot live
+          </span>
+          <i class="ti ti-settings header-icon" title="Settings"></i>
+          <div class="user-avatar">A</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs" id="tabs">
+        <div class="tab active" data-tab="picks">Picks</div>
+        <div class="tab" data-tab="accounts">Accounts <span class="tab-badge" id="accountCount">0</span></div>
+        <div class="tab" data-tab="pipeline">Pipeline</div>
+        <div class="tab" data-tab="prompts">Prompt tuning</div>
+        <div class="tab" data-tab="members">Members</div>
+        <div class="tab" data-tab="settings">Settings</div>
+      </div>
+
+      <!-- Picks View -->
+      <div id="picksView">
+        <!-- Filters -->
+        <div class="filters">
+          <div class="search-wrap">
+            <i class="ti ti-search"></i>
+            <input type="text" class="search-input" id="searchInput" placeholder="Search ticker, account, or rationale...">
+          </div>
+          <select class="filter-select" id="dateFilter">
+            <option value="7">Last 7 days</option>
+            <option value="30">Last 30 days</option>
+            <option value="90">Last 90 days</option>
+            <option value="all">All time</option>
+          </select>
+          <select class="filter-select" id="statusFilter">
+            <option value="all">All status</option>
+            <option value="sent">Sent</option>
+            <option value="skipped">Skipped</option>
+            <option value="pending">Pending</option>
+          </select>
+          <button class="btn" id="exportBtn">
+            <i class="ti ti-download" style="font-size: 12px;"></i> Export
+          </button>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-bar" id="statsBar">
+          <span><span class="stat-value" id="statPicks">0</span> picks this week</span>
+          <span><span class="stat-value" id="statSent">0</span> sent</span>
+          <span><span class="stat-value" id="statSkipped">0</span> skipped</span>
+          <span><span class="stat-value" id="statScanned">0</span> tweets scanned</span>
+        </div>
+
+        <!-- Table -->
+        <div id="tableContainer">
+          <div class="loading">Loading picks...</div>
+        </div>
+      </div>
+
+      <!-- Accounts View (placeholder) -->
+      <div id="accountsView" style="display:none; padding: 2rem;">
+        <div class="empty">
+          <h3>Tracked Accounts</h3>
+          <p>Account management coming soon.</p>
+        </div>
+      </div>
+
+      <!-- Other views -->
+      <div id="pipelineView" style="display:none; padding: 2rem;">
+        <div class="empty"><h3>Pipeline</h3><p>Coming soon.</p></div>
+      </div>
+      <div id="promptsView" style="display:none; padding: 2rem;">
+        <div class="empty"><h3>Prompt Tuning</h3><p>Coming soon.</p></div>
+      </div>
+      <div id="membersView" style="display:none; padding: 2rem;">
+        <div class="empty"><h3>Members</h3><p>Coming soon.</p></div>
+      </div>
+      <div id="settingsView" style="display:none; padding: 2rem;">
+        <div class="empty"><h3>Settings</h3><p>Coming soon.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── State ──────────────────────────────────────────────────────────
+    let allPicks = [];
+    let currentPage = 1;
+    const pageSize = 20;
+
+    // ── Tab Switching ─────────────────────────────────────────────────
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const name = tab.dataset.tab;
+        ['picks', 'accounts', 'pipeline', 'prompts', 'members', 'settings'].forEach(v => {
+          document.getElementById(v + 'View').style.display = v === name ? 'block' : 'none';
+        });
+      });
+    });
+
+    // ── Load Data ────────────────────────────────────────────────────
+    async function loadPicks() {
+      try {
+        const res = await fetch('/api/picks');
+        if (!res.ok) throw new Error('Failed to load picks');
+        const data = await res.json();
+        allPicks = data.picks || [];
+        updateStats(data.stats || {});
+        renderTable();
+      } catch (e) {
+        document.getElementById('tableContainer').innerHTML =
+          `<div class="empty"><h3>Error loading picks</h3><p>${e.message}</p></div>`;
+      }
+    }
+
+    // ── Stats ────────────────────────────────────────────────────────
+    function updateStats(stats) {
+      document.getElementById('statPicks').textContent = stats.picks_this_week || 0;
+      document.getElementById('statSent').textContent = stats.sent || 0;
+      document.getElementById('statSkipped').textContent = stats.skipped || 0;
+      document.getElementById('statScanned').textContent = stats.tweets_scanned || 0;
+      document.getElementById('accountCount').textContent = stats.accounts || 0;
+    }
+
+    // ── Filter & Render ──────────────────────────────────────────────
+    function getFilteredPicks() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const days = document.getElementById('dateFilter').value;
+      const status = document.getElementById('statusFilter').value;
+
+      let filtered = allPicks;
+
+      if (search) {
+        filtered = filtered.filter(p =>
+          (p.ticker || '').toLowerCase().includes(search) ||
+          (p.account_handle || '').toLowerCase().includes(search) ||
+          (p.rationale || '').toLowerCase().includes(search)
+        );
+      }
+
+      if (days !== 'all') {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - parseInt(days));
+        filtered = filtered.filter(p => new Date(p.created_at) >= cutoff);
+      }
+
+      if (status !== 'all') {
+        filtered = filtered.filter(p => {
+          if (status === 'sent') return p.sent_at && !p.skipped;
+          if (status === 'skipped') return p.skipped;
+          if (status === 'pending') return !p.sent_at && !p.skipped;
+          return true;
+        });
+      }
+
+      return filtered;
+    }
+
+    function renderTable() {
+      const filtered = getFilteredPicks();
+      const total = filtered.length;
+      const totalPages = Math.ceil(total / pageSize) || 1;
+      const start = (currentPage - 1) * pageSize;
+      const page = filtered.slice(start, start + pageSize);
+
+      if (!allPicks.length) {
+        document.getElementById('tableContainer').innerHTML =
+          `<div class="empty"><h3>No picks yet</h3><p>Picks will appear here once the bot starts scanning.</p></div>`;
+        return;
+      }
+
+      if (!page.length) {
+        document.getElementById('tableContainer').innerHTML =
+          `<div class="empty"><h3>No matches</h3><p>Try adjusting your filters.</p></div>`;
+        return;
+      }
+
+      const rows = page.map((p, idx) => {
+        const isDimmed = p.skipped || !p.ticker;
+        const timeAgo = formatTimeAgo(p.created_at);
+        const dir = p.direction === 'short' ? '↓' : p.direction === 'neutral' ? '—' : '↑';
+        const dirClass = p.direction === 'short' ? 'dir-down' : p.direction === 'neutral' ? '' : 'dir-up';
+        const status = getStatus(p);
+        const rowId = `row-${p.id}`;
+
+        return `<tr class="${isDimmed ? 'row-dimmed' : ''}">
+          <td class="col-time time-cell">${timeAgo}</td>
+          <td class="col-ticker">
+            <a href="/ticker/${p.ticker}" style="text-decoration:none;">
+              <span class="ticker-cell">$${p.ticker || '—'}</span>
+              <span class="ticker-direction ${dirClass}">${p.ticker && p.direction !== 'neutral' ? dir : ''}</span>
+            </a>
+          </td>
+          <td class="col-account account-cell">@${p.account_handle || 'unknown'}</td>
+          <td class="col-rationale rationale-cell" title="${escapeHtml(p.rationale || '')}">${p.rationale || '—'}</td>
+          <td class="col-status">
+            ${status}
+            ${p.ticker ? `<button class="row-expand-btn" onclick="toggleResearch(${p.id}, '${p.ticker}')" title="View research">ℹ</button>` : ''}
+          </td>
+        </tr>
+        <tr id="research-${rowId}" class="research-row" style="display:none;">
+          <td colspan="5">
+            <div class="research-panel" id="panel-${rowId}">
+              <div class="research-section" style="grid-column: 1 / -1;">
+                <div class="no-research">Loading research...</div>
+              </div>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('tableContainer').innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="col-time">Time</th>
+              <th class="col-ticker">Ticker</th>
+              <th class="col-account">Account</th>
+              <th class="col-rationale">Rationale</th>
+              <th class="col-status">Status</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+        <div class="pagination">
+          <span>Showing ${start + 1}–${Math.min(start + pageSize, total)} of ${total}</span>
+          <div class="pagination-btns">
+            <button class="btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="changePage(${currentPage - 1})">Previous</button>
+            <button class="btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="changePage(${currentPage + 1})">Next</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function getStatus(p) {
+      if (!p.ticker) return '<span class="status-badge status-not-a-pick">Not a pick</span>';
+      if (p.sent_at) return '<span class="status-badge status-sent">Sent</span>';
+      if (p.skipped) {
+        const reason = p.skip_reason || 'skipped';
+        return `<span class="status-badge status-skipped">Skipped · ${reason}</span>`;
+      }
+      return '<span class="status-badge status-pending">Pending</span>';
+    }
+
+    function toggleResearch(pickId, ticker) {
+      const rowId = `row-${pickId}`;
+      const panelRow = document.getElementById(`research-${rowId}`);
+      const panel = document.getElementById(`panel-${rowId}`);
+      
+      if (!panelRow) return;
+      
+      if (panelRow.style.display === 'none') {
+        panelRow.style.display = '';
+        if (panel && panel.innerHTML.includes('Loading research')) {
+          loadResearch(panel, ticker);
+        }
+      } else {
+        panelRow.style.display = 'none';
+      }
+    }
+
+    async function loadResearch(panel, ticker) {
+      try {
+        const res = await fetch(`/api/research/${ticker}`);
+        if (!res.ok) throw new Error('Failed to load research');
+        const data = await res.json();
+        
+        if (!data.has_research) {
+          panel.innerHTML = `<div class="research-section" style="grid-column: 1 / -1;"><div class="no-research">No research available for $${ticker}</div></div>`;
+          return;
+        }
+
+        const verdictClass = data.verdict ? `verdict-${data.verdict.toLowerCase()}` : '';
+        const mos = data.margin_of_safety;
+        const mosText = mos < 0 ? `Overvalued by ${Math.abs(mos)}%` : `Undervalued by ${mos}%`;
+        const mosColor = mos < -15 ? 'var(--color-text-danger)' : mos < 0 ? 'var(--color-text-warning)' : 'var(--color-text-success)';
+
+        const chartsHtml = [];
+        if (data.charts) {
+          Object.entries(data.charts).forEach(([name, url]) => {
+            if (url) chartsHtml.push(`<img src="${url}" class="chart-thumb" onclick="openLightbox('${url}')" title="${name}">`);
+          });
+        }
+
+        panel.innerHTML = `
+          <div class="research-section">
+            <h4>Verdict</h4>
+            <div style="margin-bottom:8px;">
+              <span class="verdict-badge ${verdictClass}">${data.verdict || 'N/A'}</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-item"><span class="metric-label-small">Current Price</span><span class="metric-value-small">$${data.current_price}</span></div>
+              <div class="metric-item"><span class="metric-label-small">Fair Value</span><span class="metric-value-small">$${data.fair_value_low} – $${data.fair_value_high}</span></div>
+              <div class="metric-item"><span class="metric-label-small">MoS</span><span class="metric-value-small" style="color:${mosColor}">${mosText}</span></div>
+              <div class="metric-item"><span class="metric-label-small">Analyst Rating</span><span class="metric-value-small">${data.analyst_rating || 'N/A'}</span></div>
+            </div>
+          </div>
+          <div class="research-section">
+            <h4>Key Metrics</h4>
+            <div class="metric-grid">
+              <div class="metric-item"><span class="metric-label-small">Market Cap</span><span class="metric-value-small">${data.market_cap || 'N/A'}</span></div>
+              <div class="metric-item"><span class="metric-label-small">Revenue (TTM)</span><span class="metric-value-small">${data.revenue_ttm || 'N/A'}</span></div>
+              <div class="metric-item"><span class="metric-label-small">Gross Margin</span><span class="metric-value-small">${data.gross_margin || 'N/A'}</span></div>
+              <div class="metric-item"><span class="metric-label-small">Net Margin</span><span class="metric-value-small">${data.net_margin || 'N/A'}</span></div>
+              <div class="metric-item"><span class="metric-label-small">Cash</span><span class="metric-value-small">${data.cash || 'N/A'}</span></div>
+              <div class="metric-item"><span class="metric-label-small">Debt</span><span class="metric-value-small">${data.debt || 'N/A'}</span></div>
+              <div class="metric-item"><span class="metric-label-small">Short Interest</span><span class="metric-value-small">${data.short_interest || 'N/A'}</span></div>
+            </div>
+          </div>
+          <div class="research-section">
+            <h4>Scenarios</h4>
+            <table class="scenario-table-sm">
+              <tr><th>Scenario</th><th>Target</th></tr>
+              <tr><td>Bear</td><td>$${data.scenario_bear}</td></tr>
+              <tr><td>Base</td><td>$${data.scenario_base}</td></tr>
+              <tr><td>Bull</td><td>$${data.scenario_bull}</td></tr>
+              <tr><td>Weighted FV</td><td style="font-weight:600;">$${data.scenario_prob_weighted}</td></tr>
+            </table>
+          </div>
+          <div class="research-section">
+            <h4>Charts</h4>
+            <div class="chart-grid-sm">
+              ${chartsHtml.length ? chartsHtml.join('') : '<div class="no-research">No charts</div>'}
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        panel.innerHTML = `<div class="research-section" style="grid-column: 1 / -1;"><div class="no-research">Error loading research: ${e.message}</div></div>`;
+      }
+    }
+
+    function changePage(page) {
+      currentPage = page;
+      renderTable();
+    }
+
+    function formatTimeAgo(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr);
+      const now = new Date();
+      const diff = Math.floor((now - d) / 1000);
+      if (diff < 60) return 'now';
+      if (diff < 3600) return Math.floor(diff / 60) + 'm';
+      if (diff < 86400) return Math.floor(diff / 3600) + 'h';
+      if (diff < 604800) return Math.floor(diff / 86400) + 'd';
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+
+    function openLightbox(src) {
+      const lb = document.createElement('div');
+      lb.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:1000;display:flex;align-items:center;justify-content:center;cursor:pointer;';
+      lb.innerHTML = '<img src="' + src + '" style="max-width:90vw;max-height:90vh;border-radius:8px;">';
+      lb.onclick = () => lb.remove();
+      document.body.appendChild(lb);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ── Export ───────────────────────────────────────────────────────
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const filtered = getFilteredPicks();
+      const csv = [
+        ['Time', 'Ticker', 'Direction', 'Account', 'Rationale', 'Status', 'Conviction', 'Timeframe'].join(','),
+        ...filtered.map(p => [
+          p.created_at,
+          p.ticker,
+          p.direction,
+          p.account_handle,
+          '"' + (p.rationale || '').replace(/"/g, '""') + '"',
+          p.sent_at ? 'sent' : p.skipped ? 'skipped' : 'pending',
+          p.conviction,
+          p.timeframe
+        ].join(','))
+      ].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `picks_export_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ── Filter Listeners ────────────────────────────────────────────
+    document.getElementById('searchInput').addEventListener('input', () => { currentPage = 1; renderTable(); });
+    document.getElementById('dateFilter').addEventListener('change', () => { currentPage = 1; renderTable(); });
+    document.getElementById('statusFilter').addEventListener('change', () => { currentPage = 1; renderTable(); });
+
+    // ── Init ─────────────────────────────────────────────────────────
+    loadPicks();
+  </script>
+</body>
+</html>

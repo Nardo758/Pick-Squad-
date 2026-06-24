@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swarm Stock Research — Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --bg-card: #161922;
+      --bg-card-hover: #1c1f2a;
+      --border: #2a2d3a;
+      --text: #e2e4ea;
+      --text-muted: #8b90a0;
+      --accent: #3b82f6;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-yellow: #eab308;
+      --accent-orange: #f97316;
+      --accent-purple: #a855f7;
+      --font-mono: 'SF Mono', 'Fira Code', 'JetBrains Mono', monospace;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; }
+    header .subtitle { color: var(--text-muted); font-size: 0.875rem; margin-top: 0.25rem; }
+    .ticker-select {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .ticker-select select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      min-width: 120px;
+    }
+    .ticker-select select:focus { outline: none; border-color: var(--accent); }
+    .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+    .grid { display: grid; gap: 1.5rem; }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 1024px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .card:hover { background: var(--bg-card-hover); border-color: #3a3d4a; }
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .card-title .emoji { font-size: 1rem; }
+    .metric-row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+    .metric-row:last-child { border-bottom: none; }
+    .metric-label { color: var(--text-muted); font-size: 0.875rem; }
+    .metric-value { font-family: var(--font-mono); font-weight: 600; font-size: 0.9375rem; }
+    .metric-value.green { color: var(--accent-green); }
+    .metric-value.red { color: var(--accent-red); }
+    .metric-value.yellow { color: var(--accent-yellow); }
+    .metric-value.blue { color: var(--accent); }
+    .metric-value.purple { color: var(--accent-purple); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 1024px) { .hero { grid-template-columns: 1fr; } }
+    .hero-left { display: flex; flex-direction: column; gap: 1.5rem; }
+    .hero-right img { width: 100%; border-radius: 0.75rem; border: 1px solid var(--border); }
+
+    .price-display {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .price-display .current { font-size: 3rem; font-weight: 800; font-family: var(--font-mono); }
+    .price-display .fair {
+      font-size: 1.25rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+    .price-display .mos {
+      font-size: 1rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+    .mos-overvalued { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .mos-fair { background: rgba(234, 179, 8, 0.15); color: var(--accent-yellow); border: 1px solid rgba(234, 179, 8, 0.3); }
+    .mos-undervalued { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); border: 1px solid rgba(34, 197, 94, 0.3); }
+
+    .verdict-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .verdict-pill {
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 700;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .verdict-avoid { background: rgba(239, 68, 68, 0.15); color: var(--accent-red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .verdict-speculative { background: rgba(249, 115, 22, 0.15); color: var(--accent-orange); border: 1px solid rgba(249, 115, 22, 0.3); }
+    .verdict-hold { background: rgba(234, 179, 8, 0.15); color: var(--accent-yellow); border: 1px solid rgba(234, 179, 8, 0.3); }
+    .verdict-accumulate { background: rgba(34, 197, 94, 0.15); color: var(--accent-green); border: 1px solid rgba(34, 197, 94, 0.3); }
+    .verdict-buy { background: rgba(59, 130, 246, 0.15); color: var(--accent); border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+    @media (max-width: 1024px) { .chart-grid { grid-template-columns: 1fr; } }
+    .chart-card img { width: 100%; border-radius: 0.5rem; border: 1px solid var(--border); cursor: pointer; transition: transform 0.2s; }
+    .chart-card img:hover { transform: scale(1.01); }
+    .chart-card .chart-caption { margin-top: 0.5rem; font-size: 0.875rem; color: var(--text-muted); text-align: center; }
+
+    .scenario-table { width: 100%; border-collapse: collapse; }
+    .scenario-table th { text-align: left; padding: 0.75rem; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+    .scenario-table td { padding: 0.75rem; border-bottom: 1px solid var(--border); font-family: var(--font-mono); }
+    .scenario-table tr:last-child td { border-bottom: none; }
+    .scenario-bar { display: flex; align-items: center; gap: 0.75rem; }
+    .scenario-bar-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+    .scenario-bar-fill { height: 100%; border-radius: 3px; }
+    .scenario-bear { background: var(--accent-red); }
+    .scenario-base { background: var(--accent-yellow); }
+    .scenario-bull { background: var(--accent-green); }
+    .scenario-extreme { background: var(--accent); }
+
+    .redflag-list { display: flex; flex-direction: column; gap: 0.5rem; }
+    .redflag-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.875rem;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.15);
+    }
+    .redflag-item .severity { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; padding: 0.15rem 0.4rem; border-radius: 0.25rem; }
+    .severity-high { background: rgba(239, 68, 68, 0.2); color: var(--accent-red); }
+    .severity-medium { background: rgba(234, 179, 8, 0.2); color: var(--accent-yellow); }
+    .redflag-item .desc { flex: 1; }
+
+    .insight-card {
+      padding: 1rem;
+      border-radius: 0.5rem;
+      background: rgba(59, 130, 246, 0.06);
+      border: 1px solid rgba(59, 130, 246, 0.15);
+    }
+    .insight-card h4 { font-size: 0.9375rem; margin-bottom: 0.5rem; color: var(--accent); }
+    .insight-card p { font-size: 0.875rem; color: var(--text-muted); line-height: 1.6; }
+
+    .loading { display: flex; align-items: center; justify-content: center; height: 200px; color: var(--text-muted); font-size: 0.875rem; }
+    .not-found { text-align: center; padding: 3rem; color: var(--text-muted); }
+    .not-found h2 { color: var(--text); margin-bottom: 0.5rem; }
+
+    .footer { text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.75rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+
+    /* Lightbox for chart zoom */
+    .lightbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 100; align-items: center; justify-content: center; padding: 2rem; }
+    .lightbox.active { display: flex; }
+    .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 0.5rem; }
+    .lightbox-close { position: absolute; top: 1rem; right: 1rem; font-size: 2rem; color: white; cursor: pointer; padding: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🧠 Swarm Stock Research</h1>
+      <div class="subtitle">Multi-agent equity research with intrinsic value modeling</div>
+    </div>
+    <div class="ticker-select">
+      <span style="color: var(--text-muted); font-size: 0.875rem;">Ticker:</span>
+      <select id="tickerSelect">
+        <option value="">Select…</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="container" id="dashboard">
+    <div class="loading">Select a ticker to load research</div>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-close">&times;</div>
+    <img id="lightboxImg" src="" alt="">
+  </div>
+
+  <div class="footer">
+    Generated by Swarm Stock Research skill · Multi-agent equity research pipeline · Local-first
+  </div>
+
+  <script>
+    // ── Config ───────────────────────────────────────────────────────
+    const RESEARCH_DIR = 'research';
+    const TICKERS = []; // populated by scanning directory
+
+    // ── Data (hardcoded from GSIT research for demo) ─────────────────
+    const RESEARCH_DATA = {
+      'GSIT': {
+        ticker: 'GSIT',
+        current_price: 7.76,
+        fair_value_low: 3.50,
+        fair_value_high: 5.00,
+        margin_of_safety: -56.0,
+        verdict: 'AVOID',
+        verdict_value: 'avoid',
+        verdict_growth: 'SPECULATIVE',
+        verdict_speculative: 'ACCUMULATE',
+        verdict_longterm: 'HOLD',
+        market_cap: '$280M',
+        revenue_ttm: '$25.1M',
+        gross_margin: 54.5,
+        net_margin: -52.7,
+        cash: '$67.21M',
+        debt: '$8.47M',
+        short_interest: 26.5,
+        analyst_rating: 'Sell',
+        scenario_prob_weighted: 4.98,
+        scenario_bear: 1.50,
+        scenario_base: 4.00,
+        scenario_bull: 10.00,
+        scenario_extreme: 21.50,
+        scenario_bear_prob: 40,
+        scenario_base_prob: 35,
+        scenario_bull_prob: 20,
+        scenario_extreme_prob: 5,
+        expected_return: -33.0,
+        charts: {
+          'value_vs_price': 'research/GSIT/chart_01_value_vs_price.png',
+          'multiple_radar': 'research/GSIT/chart_02_multiple_radar.png',
+          'health_heatmap': 'research/GSIT/chart_03_health_heatmap.png',
+          'scenarios': 'research/GSIT/chart_04_scenarios.png',
+          'mos_gauge': 'research/GSIT/chart_05_mos_gauge.png',
+        },
+        red_flags: [
+          { severity: 'high', text: 'CEO selling $674K+ while promoting AI pivot' },
+          { severity: 'high', text: 'EPS "beat" was non-cash warrant gain + interest income' },
+          { severity: 'high', text: '$50M raise with no lock-up; massive dilution' },
+          { severity: 'high', text: '26.5% short interest — informed skepticism' },
+          { severity: 'medium', text: 'Revenue missed by 13% in Q4 FY2026' },
+          { severity: 'medium', text: '10+ years of persistent unprofitability' },
+          { severity: 'medium', text: 'Only one analyst covers stock (Sell rating)' },
+          { severity: 'medium', text: 'No material APU revenue after 5+ years of R&D' },
+        ],
+        insights: [
+          { title: 'CEO-Selling vs Hedge-Fund-Buying Paradox', body: 'CEO Lee-Lean Shu sold >$674K while Marshall Wace, Jane Street, and Two Sigma increased positions. The quant funds may be harvesting volatility, not making fundamental bets. The insider selling is likely the more informative signal.' },
+          { title: 'EPS "Beat" Is Financial Engineering', body: 'Q4 FY2026 EPS of -$0.13 "beat" -$0.19 consensus, but the beat was driven by a $6.2M non-cash warrant revaluation and $4.1M interest income. Core operating losses actually worsened YoY ($17.5M vs $10.8M).' },
+          { title: 'APU TAM Is a Mirage', body: 'GSI explicitly ruled out data center and automotive markets — the two largest edge AI TAMs. The remaining addressable market (defense, Smart City) is tiny and fragmented. Bull-case APU revenue is overstated by 3-5x.' },
+        ],
+      }
+    };
+
+    // ── Populate ticker selector ───────────────────────────────────────
+    const select = document.getElementById('tickerSelect');
+    Object.keys(RESEARCH_DATA).forEach(ticker => {
+      const opt = document.createElement('option');
+      opt.value = ticker;
+      opt.textContent = '$' + ticker;
+      select.appendChild(opt);
+    });
+
+    select.addEventListener('change', (e) => {
+      const ticker = e.target.value;
+      if (!ticker) return;
+      renderDashboard(RESEARCH_DATA[ticker]);
+    });
+
+    // ── Render ───────────────────────────────────────────────────────
+    function renderDashboard(d) {
+      const container = document.getElementById('dashboard');
+      const mosClass = d.margin_of_safety < -30 ? 'mos-overvalued' : d.margin_of_safety < 0 ? 'mos-fair' : 'mos-undervalued';
+      const mosText = d.margin_of_safety < 0 ? `Overvalued by ${Math.abs(d.margin_of_safety).toFixed(0)}%` : `Undervalued by ${d.margin_of_safety.toFixed(0)}%`;
+      const verdictClass = `verdict-${d.verdict_value}`;
+
+      container.innerHTML = `
+        <!-- HERO: Price + Chart -->
+        <div class="hero">
+          <div class="hero-left">
+            <div class="card">
+              <div class="card-title"><span class="emoji">💰</span> Price vs Fair Value</div>
+              <div class="price-display">
+                <div class="current">$${d.current_price.toFixed(2)}</div>
+                <div class="fair">FV: $${d.fair_value_low.toFixed(2)} – $${d.fair_value_high.toFixed(2)}</div>
+                <div class="mos ${mosClass}">${mosText}</div>
+              </div>
+              <div style="margin-top:1rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+                <div class="verdict-pill ${verdictClass}">
+                  <span>🔴</span> ${d.verdict} (Value)
+                </div>
+                <div class="verdict-pill verdict-${d.verdict_growth.toLowerCase() === 'speculative' ? 'speculative' : d.verdict_growth.toLowerCase()}">
+                  <span>🟡</span> ${d.verdict_growth} (Growth)
+                </div>
+                <div class="verdict-pill verdict-${d.verdict_speculative.toLowerCase() === 'accumulate' ? 'accumulate' : 'hold'}">
+                  <span>🟢</span> ${d.verdict_speculative} (Speculative)
+                </div>
+                <div class="verdict-pill verdict-${d.verdict_longterm.toLowerCase()}">
+                  <span>⚪</span> ${d.verdict_longterm} (3-5yr Thesis)
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><span class="emoji">📊</span> Key Metrics</div>
+              <div class="metric-row">
+                <span class="metric-label">Market Cap</span>
+                <span class="metric-value">${d.market_cap}</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Revenue (TTM)</span>
+                <span class="metric-value">${d.revenue_ttm}</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Gross Margin</span>
+                <span class="metric-value ${d.gross_margin > 40 ? 'green' : 'yellow'}">${d.gross_margin}%</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Net Margin</span>
+                <span class="metric-value ${d.net_margin > 0 ? 'green' : 'red'}">${d.net_margin}%</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Cash</span>
+                <span class="metric-value green">${d.cash}</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Debt</span>
+                <span class="metric-value yellow">${d.debt}</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Short Interest</span>
+                <span class="metric-value ${d.short_interest > 20 ? 'red' : 'yellow'}">${d.short_interest}%</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Analyst Rating</span>
+                <span class="metric-value ${d.analyst_rating.toLowerCase().includes('sell') ? 'red' : d.analyst_rating.toLowerCase().includes('buy') ? 'green' : 'yellow'}">${d.analyst_rating}</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-right">
+            <div class="card" style="padding:0; overflow:hidden;">
+              <img src="${d.charts.value_vs_price}" alt="Value vs Price" style="width:100%; display:block; cursor:pointer;" onclick="openLightbox('${d.charts.value_vs_price}')">
+              <div class="chart-caption" style="padding:0.75rem;">📊 Intrinsic Value vs Market Price — click to zoom</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHARTS GRID -->
+        <div class="chart-grid" style="margin-bottom:1.5rem;">
+          <div class="chart-card card">
+            <img src="${d.charts.health_heatmap}" alt="Health Heatmap" onclick="openLightbox('${d.charts.health_heatmap}')">
+            <div class="chart-caption">Financial Health Scorecard</div>
+          </div>
+          <div class="chart-card card">
+            <img src="${d.charts.scenarios}" alt="Scenarios" onclick="openLightbox('${d.charts.scenarios}')">
+            <div class="chart-caption">Scenario Price Target Distribution</div>
+          </div>
+          <div class="chart-card card">
+            <img src="${d.charts.multiple_radar}" alt="Multiples" onclick="openLightbox('${d.charts.multiple_radar}')">
+            <div class="chart-caption">Valuation Multiple Comparison</div>
+          </div>
+          <div class="chart-card card">
+            <img src="${d.charts.mos_gauge}" alt="MoS Gauge" onclick="openLightbox('${d.charts.mos_gauge}')">
+            <div class="chart-caption">Margin of Safety Gauge</div>
+          </div>
+        </div>
+
+        <!-- SCENARIOS + RED FLAGS + INSIGHTS -->
+        <div class="grid grid-3">
+          <div class="card">
+            <div class="card-title"><span class="emoji">🎯</span> Scenario Analysis</div>
+            <table class="scenario-table">
+              <thead>
+                <tr><th>Scenario</th><th>Prob</th><th>Target</th><th></th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>🐻 Bear</td>
+                  <td>${d.scenario_bear_prob}%</td>
+                  <td class="red">$${d.scenario_bear.toFixed(2)}</td>
+                  <td>
+                    <div class="scenario-bar-track"><div class="scenario-bar-fill scenario-bear" style="width:${d.scenario_bear_prob}%"></div></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>⚖️ Base</td>
+                  <td>${d.scenario_base_prob}%</td>
+                  <td class="yellow">$${d.scenario_base.toFixed(2)}</td>
+                  <td>
+                    <div class="scenario-bar-track"><div class="scenario-bar-fill scenario-base" style="width:${d.scenario_base_prob}%"></div></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>🐂 Bull</td>
+                  <td>${d.scenario_bull_prob}%</td>
+                  <td class="green">$${d.scenario_bull.toFixed(2)}</td>
+                  <td>
+                    <div class="scenario-bar-track"><div class="scenario-bar-fill scenario-bull" style="width:${d.scenario_bull_prob}%"></div></div>
+                  </td>
+                </tr>
+                <tr>
+                  <td>🚀 Extreme</td>
+                  <td>${d.scenario_extreme_prob}%</td>
+                  <td class="blue">$${d.scenario_extreme.toFixed(2)}</td>
+                  <td>
+                    <div class="scenario-bar-track"><div class="scenario-bar-fill scenario-extreme" style="width:${d.scenario_extreme_prob}%"></div></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border);">
+              <div class="metric-row">
+                <span class="metric-label">Prob-Weighted FV</span>
+                <span class="metric-value blue">$${d.scenario_prob_weighted.toFixed(2)}</span>
+              </div>
+              <div class="metric-row">
+                <span class="metric-label">Expected 12-mo Return</span>
+                <span class="metric-value ${d.expected_return < 0 ? 'red' : 'green'}">${d.expected_return > 0 ? '+' : ''}${d.expected_return.toFixed(0)}%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="emoji">🚩</span> Red Flags (${d.red_flags.length})</div>
+            <div class="redflag-list">
+              ${d.red_flags.map(f => `
+                <div class="redflag-item">
+                  <span class="severity severity-${f.severity}">${f.severity}</span>
+                  <span class="desc">${f.text}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span class="emoji">💡</span> Top Insights</div>
+            <div style="display:flex; flex-direction:column; gap:1rem;">
+              ${d.insights.map(i => `
+                <div class="insight-card">
+                  <h4>${i.title}</h4>
+                  <p>${i.body}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- INVESTOR-TYPE VERDICT EXPLANATION -->
+        <div class="card" style="margin-top:1.5rem;">
+          <div class="card-title"><span class="emoji">⚖️</span> Verdict by Investor Type</div>
+          <div class="grid grid-2" style="gap:1rem;">
+            <div>
+              <div class="verdict-pill verdict-avoid" style="margin-bottom:0.5rem;"><span>🔴</span> AVOID — Value Investor</div>
+              <p style="font-size:0.875rem; color:var(--text-muted); line-height:1.6;">
+                No margin of safety, no profitability, no dividend, and a 15-year track record of value destruction.
+                The DCF fair value is $1.59–$3.82. The stock is a value trap masked by a cash balance and an AI narrative.
+                <strong>Not suitable for Graham-style or Buffett-style investors.</strong>
+              </p>
+            </div>
+            <div>
+              <div class="verdict-pill verdict-speculative" style="margin-bottom:0.5rem;"><span>🟡</span> SPECULATIVE — Growth Investor</div>
+              <p style="font-size:0.875rem; color:var(--text-muted); line-height:1.6;">
+                The "growth" is cyclical and tiny ($25M revenue). The APU is pre-revenue with no proven TAM capture.
+                There are far better AI/semiconductor growth stocks at lower risk.
+                <strong>Only suitable if you have a 2-3 year horizon and can tolerate 60-80% downside.</strong>
+              </p>
+            </div>
+            <div>
+              <div class="verdict-pill verdict-accumulate" style="margin-bottom:0.5rem;"><span>🟢</span> ACCUMULATE — Speculative / Momentum</div>
+              <p style="font-size:0.875rem; color:var(--text-muted); line-height:1.6;">
+                The 26.5% short interest and potential defense contracts create binary upside.
+                A 1-2% position below $5.00 with a 2-3 year horizon is defensible.
+                The stock is a lottery ticket — not an investment.
+                <strong>Expect 60-80% downside if the APU fails.</strong>
+              </p>
+            </div>
+            <div>
+              <div class="verdict-pill verdict-hold" style="margin-bottom:0.5rem;"><span>⚪</span> HOLD — Long-Term Thesis Holder</div>
+              <p style="font-size:0.875rem; color:var(--text-muted); line-height:1.6;">
+                If you believe the associative processing architecture will become an industry standard for edge AI
+                vector search, and you're willing to hold through 3-5 years of losses, the current price is a
+                reasonable entry for a <em>speculative long-term thesis</em>.
+                <strong>Not a "hold" in the traditional sense — more of a "wait and see" with high conviction.</strong>
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ── Lightbox ─────────────────────────────────────────────────────
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('active');
+    }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    // ── Auto-load first ticker on page load ───────────────────────────
+    const firstTicker = Object.keys(RESEARCH_DATA)[0];
+    if (firstTicker) {
+      select.value = firstTicker;
+      renderDashboard(RESEARCH_DATA[firstTicker]);
+    }
+  </script>
+</body>
+</html>

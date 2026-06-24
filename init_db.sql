@@ -1,0 +1,4 @@
+CREATE DATABASE pickfeed;
+CREATE USER pickfeed WITH PASSWORD 'pickfeed';
+GRANT ALL PRIVILEGES ON DATABASE pickfeed TO pickfeed;
+ALTER DATABASE pickfeed OWNER TO pickfeed;
